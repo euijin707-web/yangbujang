@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YANGBUJANG | 모던 패션 & 라이프스타일 스토어</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+            },
+            colors: {
+              brand: {
+                black: '#111111',
+                red: '#FF2449',
+                gray: '#F5F5F5',
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      html {
+        scroll-behavior: smooth;
+      }
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      @keyframes modalFadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px) scale(0.985);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      .modal-animate {
+        animation: modalFadeIn 0.2s ease-out forwards;
+      }
+      .product-card:hover .product-img {
+        transform: scale(1.04);
+      }
+    </style>
+  </head>
+  <body class="bg-white text-neutral-900 antialiased selection:bg-black selection:text-white">
+    <!-- 상단 공지 바 -->
+    <div class="bg-black text-white text-xs py-2 px-4 text-center font-medium tracking-wide">
+      <span>신규 회원 15% 웰컴 쿠폰 &amp; 전 상품 무료배송 · YANGBUJANG 공식 온라인 스토어</span>
+    </div>
+
+    <!-- 헤더 -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-neutral-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <!-- 로고 -->
+        <a
+          href="#"
+          onclick="resetAllFilters(); return false;"
+          class="flex items-center gap-2.5 shrink-0 group"
+        >
+          <span class="w-8 h-8 rounded-md bg-black text-white flex items-center justify-center transition group-hover:bg-neutral-800">
+            <svg viewBox="0 0 64 64" class="w-5 h-5" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M32 30V58" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="square" />
+              <path d="M10 17L20 11L32 18L22 24L10 17Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round" />
+              <path d="M10 17V29L22 36V52L32 58V30L22 24" stroke="currentColor" stroke-width="4" stroke-linejoin="round" />
+              <path d="M32 18L44 11L54 17L42 24L32 18Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round" />
+              <path d="M54 17V28L45 33.5L54 38.5V46L32 58" stroke="currentColor" stroke-width="4" stroke-linejoin="round" />
+              <path d="M32 30L42 24M32 43L48 34" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span class="text-lg sm:text-xl font-black tracking-tight text-black">YANGBUJANG</span>
+        </a>
+
+        <!-- 검색창 -->
+        <div class="relative flex-1 max-w-md">
+          <div class="relative flex items-center">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 text-neutral-400 text-sm pointer-events-none"></i>
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="코트, 후디, 슬랙스, 로퍼, 백팩 검색..."
+              autocomplete="off"
+              oninput="handleSearchInput(this.value)"
+              onfocus="handleSearchFocus()"
+              class="w-full pl-10 pr-8 py-2 bg-neutral-100 hover:bg-neutral-200/70 focus:bg-white text-sm rounded-full border border-transparent focus:border-black outline-none transition"
+            />
+            <button
+              id="clearSearchBtn"
+              type="button"
+              onclick="clearSearch()"
+              class="hidden absolute right-3 text-neutral-400 hover:text-black text-xs"
+              aria-label="검색어 지우기"
+            >
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <!-- 연관 검색어 / 자동완성 드롭다운 -->
+          <div
+            id="searchDropdown"
+            class="hidden absolute left-0 right-0 mt-2 bg-white border border-neutral-200 rounded-xl shadow-xl overflow-hidden z-50"
+          ></div>
+        </div>
+
+        <!-- 우측 액션 버튼들 -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button
+            id="wishlistHeaderBtn"
+            type="button"
+            onclick="toggleWishlistFilter()"
+            class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-neutral-200 hover:border-black transition flex items-center gap-1.5"
+          >
+            <i class="fa-regular fa-heart text-brand-red"></i>
+            <span class="hidden sm:inline">찜</span>
+            <span id="wishlistCount" class="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-neutral-100 text-neutral-800">0</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="openCartDrawer()"
+            class="px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-black text-white hover:bg-neutral-800 transition flex items-center gap-1.5"
+          >
+            <i class="fa-solid fa-bag-shopping text-xs"></i>
+            <span class="hidden sm:inline">장바구니</span>
+            <span id="cartCount" class="px-1.5 py-0.5 text-[11px] font-extrabold rounded-full bg-brand-red text-white">0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 히어로 배너 -->
+    <section class="relative bg-neutral-950 text-white overflow-hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-4">
+          <span class="inline-block px-3 py-1 bg-white/10 border border-white/15 rounded-full text-xs font-bold tracking-wider text-neutral-200">
+            2026 SEASON COLLECTION · YANGBUJANG
+          </span>
+          <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
+            매일 입는 실루엣,<br />
+            YANGBUJANG 에센셜 라인업
+          </h1>
+          <p class="text-sm sm:text-base text-neutral-300 max-w-xl leading-relaxed">
+            아우터, 니트, 데님, 슈즈, 레더 백까지 시즌 핵심 아이템을 한자리에 모았습니다.
+            원하는 카테고리와 컬러 옵션을 선택해 상품을 살펴보세요.
+          </p>
+          <div class="flex flex-wrap items-center gap-2.5 pt-2">
+            <button
+              type="button"
+              onclick="selectCategoryAndScroll('아우터')"
+              class="px-4 py-2.5 bg-white text-black hover:bg-neutral-200 rounded-lg text-xs sm:text-sm font-extrabold transition"
+            >
+              아우터 컬렉션 보기
+            </button>
+            <button
+              type="button"
+              onclick="selectCategoryAndScroll('신발')"
+              class="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-lg text-xs sm:text-sm font-bold transition"
+            >
+              신발 라인업 보기
+            </button>
+            <button
+              type="button"
+              onclick="selectCategoryAndScroll('가방/잡화')"
+              class="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-lg text-xs sm:text-sm font-bold transition"
+            >
+              가방·잡화 보기
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 grid grid-cols-3 gap-3">
+          <div
+            onclick="openProductModal(1)"
+            class="cursor-pointer group relative aspect-[3/4] rounded-xl overflow-hidden bg-neutral-800 border border-white/10"
+          >
+            <img
+              src="https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=600&q=80"
+              alt="벨티드 캐시미어 블렌드 롱 코트"
+              onerror="this.src='https://placehold.co/400x530/262626/ffffff?text=OUTER'"
+              class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+            />
+            <span class="absolute bottom-2 left-2 px-2 py-0.5 bg-black/75 text-[11px] font-bold rounded">OUTER</span>
+          </div>
+          <div
+            onclick="openProductModal(6)"
+            class="cursor-pointer group relative aspect-[3/4] rounded-xl overflow-hidden bg-neutral-800 border border-white/10 mt-4"
+          >
+            <img
+              src="https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=600&q=80"
+              alt="소프트 램스울 케이블 니트"
+              onerror="this.src='https://placehold.co/400x530/262626/ffffff?text=TOP'"
+              class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+            />
+            <span class="absolute bottom-2 left-2 px-2 py-0.5 bg-black/75 text-[11px] font-bold rounded">TOP</span>
+          </div>
+          <div
+            onclick="openProductModal(12)"
+            class="cursor-pointer group relative aspect-[3/4] rounded-xl overflow-hidden bg-neutral-800 border border-white/10"
+          >
+            <img
+              src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=600&q=80"
+              alt="페블 레더 크로스백"
+              onerror="this.src='https://placehold.co/400x530/262626/ffffff?text=BAG'"
+              class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+            />
+            <span class="absolute bottom-2 left-2 px-2 py-0.5 bg-black/75 text-[11px] font-bold rounded">BAG</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 메인 상품 카탈로그 -->
+    <main id="catalogSection" class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+      <!-- 카테고리 탭 & 정렬 바 -->
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-neutral-200">
+        <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+        <div class="flex items-center justify-between md:justify-end gap-3">
+          <span id="resultCount" class="text-xs sm:text-sm text-neutral-500 font-medium"></span>
+          <select
+            id="sortSelect"
+            onchange="handleSortChange(this.value)"
+            class="px-3 py-2 text-xs sm:text-sm font-semibold bg-neutral-100 hover:bg-neutral-200/80 rounded-lg border border-neutral-200 outline-none cursor-pointer"
+          >
+            <option value="popular">랭킹순</option>
+            <option value="priceAsc">낮은 가격순</option>
+            <option value="priceDesc">높은 가격순</option>
+            <option value="discountDesc">할인율순</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 활성 필터 안내 바 -->
+      <div id="activeFilterBar" class="hidden flex-wrap items-center justify-between gap-2 py-3 px-4 mt-4 bg-neutral-100 rounded-lg text-xs sm:text-sm">
+        <div id="activeFilterText" class="font-medium text-neutral-700"></div>
+        <button
+          type="button"
+          onclick="resetAllFilters()"
+          class="font-bold text-black underline underline-offset-4 hover:text-brand-red"
+        >
+          필터 초기화
+        </button>
+      </div>
+
+      <!-- 상품 그리드 -->
+      <div id="productGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-6 mt-6"></div>
+
+      <!-- 빈 상태 -->
+      <div id="emptyState" class="hidden py-20 text-center space-y-4">
+        <div class="w-14 h-14 mx-auto rounded-full bg-neutral-100 flex items-center justify-center text-neutral-400 text-xl">
+          <i class="fa-solid fa-box-open"></i>
+        </div>
+        <p class="text-base font-bold text-neutral-800">조건에 맞는 상품이 없습니다.</p>
+        <p class="text-sm text-neutral-500">다른 검색어나 카테고리를 선택해 보세요.</p>
+        <button
+          type="button"
+          onclick="resetAllFilters()"
+          class="px-5 py-2.5 bg-black text-white text-sm font-bold rounded-lg hover:bg-neutral-800 transition"
+        >
+          전체 상품 보기
+        </button>
+      </div>
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="bg-neutral-100 border-t border-neutral-200 mt-12">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 text-xs text-neutral-500 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <p class="text-sm font-black text-neutral-900">YANGBUJANG</p>
+          <p>고객센터: 평일 09:00 ~ 18:00 · 전 상품 무료배송 · 반품/교환 7일 이내 가능</p>
+        </div>
+        <p>© 2026 YANGBUJANG OFFICIAL STORE. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <!-- 상품 상세 모달 -->
+    <div
+      id="productModal"
+      class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+      onclick="handleModalBackdropClick(event)"
+    >
+      <div class="modal-animate bg-white w-full max-w-4xl rounded-2xl overflow-hidden shadow-2xl flex flex-col md:flex-row relative max-h-[92vh]">
+        <button
+          type="button"
+          onclick="closeProductModal()"
+          class="absolute top-3.5 right-3.5 z-20 w-9 h-9 rounded-full bg-white/95 hover:bg-black hover:text-white text-neutral-800 border border-neutral-200 flex items-center justify-center transition shadow"
+          aria-label="상세창 닫기"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <!-- 좌측 상품 이미지 -->
+        <div class="md:w-1/2 relative bg-neutral-100 aspect-[4/5] md:aspect-auto md:min-h-[460px] shrink-0 overflow-hidden">
+          <img
+            id="modalImage"
+            src=""
+            alt=""
+            onerror="this.src='https://placehold.co/700x850/f3f4f6/111111?text=YANGBUJANG'"
+            class="w-full h-full object-cover"
+          />
+          <span
+            id="modalRankBadge"
+            class="absolute top-4 left-4 px-2.5 py-1 bg-black text-white text-xs font-extrabold rounded-sm"
+          ></span>
+          <span
+            id="modalColorBadge"
+            class="absolute bottom-4 left-4 px-3 py-1.5 bg-black/80 text-white text-xs font-bold rounded-full flex items-center gap-1.5"
+          ></span>
+        </div>
+
+        <!-- 우측 상세 옵션 -->
+        <div class="md:w-1/2 p-5 sm:p-7 flex flex-col justify-between overflow-y-auto">
+          <div class="space-y-5">
+            <div>
+              <div class="flex items-center justify-between gap-2 text-xs font-bold text-neutral-500 mb-1">
+                <span id="modalBrand" class="tracking-wider uppercase text-neutral-900">YANGBUJANG</span>
+                <span id="modalCategory" class="px-2 py-0.5 bg-neutral-100 rounded text-neutral-700"></span>
+              </div>
+              <h2 id="modalName" class="text-xl sm:text-2xl font-black text-neutral-950 leading-snug"></h2>
+              <div class="flex items-center gap-2 mt-2 text-xs text-neutral-600">
+                <span class="text-amber-500 font-bold"><i class="fa-solid fa-star"></i> <span id="modalRating"></span></span>
+                <span>·</span>
+                <span>리뷰 <strong id="modalReviewCount" class="text-neutral-800"></strong>건</span>
+              </div>
+            </div>
+
+            <div class="py-4 border-y border-neutral-100 flex items-baseline gap-2.5">
+              <span id="modalDiscount" class="text-xl font-black text-brand-red"></span>
+              <span id="modalSalePrice" class="text-2xl font-black text-neutral-950"></span>
+              <span id="modalOriginalPrice" class="text-sm text-neutral-400 line-through"></span>
+            </div>
+
+            <!-- 색상 선택 -->
+            <div class="space-y-2">
+              <div class="text-xs font-bold text-neutral-700">
+                색상 선택 : <span id="modalSelectedColorLabel" class="text-black font-extrabold"></span>
+              </div>
+              <div id="modalColorOptions" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- 사이즈 선택 -->
+            <div class="space-y-2">
+              <div class="text-xs font-bold text-neutral-700">
+                사이즈 선택 : <span id="modalSelectedSizeLabel" class="text-black font-extrabold"></span>
+              </div>
+              <div id="modalSizeOptions" class="grid grid-cols-4 gap-2"></div>
+            </div>
+
+            <!-- 수량 선택 -->
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-xs font-bold text-neutral-700">수량</span>
+              <div class="inline-flex items-center border border-neutral-300 rounded-lg overflow-hidden">
+                <button
+                  type="button"
+                  onclick="changeModalQty(-1)"
+                  class="w-9 h-9 flex items-center justify-center hover:bg-neutral-100 text-sm font-bold"
+                >
+                  -
+                </button>
+                <span id="modalQty" class="w-10 text-center text-sm font-extrabold">1</span>
+                <button
+                  type="button"
+                  onclick="changeModalQty(1)"
+                  class="w-9 h-9 flex items-center justify-center hover:bg-neutral-100 text-sm font-bold"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-6 mt-6 border-t border-neutral-100 flex items-center gap-3">
+            <button
+              id="modalWishBtn"
+              type="button"
+              onclick="toggleModalWishlist()"
+              class="w-12 h-12 rounded-xl border border-neutral-300 hover:border-black flex items-center justify-center transition shrink-0"
+              aria-label="찜하기"
+            >
+              <i id="modalWishIcon" class="fa-regular fa-heart text-lg"></i>
+            </button>
+            <button
+              type="button"
+              onclick="addModalProductToCart()"
+              class="flex-1 h-12 rounded-xl bg-black hover:bg-neutral-800 text-white text-sm font-extrabold transition flex items-center justify-center gap-2"
+            >
+              <i class="fa-solid fa-bag-shopping"></i>
+              <span id="modalAddCartLabel">장바구니 담기</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 장바구니 드로어 -->
+    <div
+      id="cartDrawerBackdrop"
+      class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex justify-end"
+      onclick="if(event.target === this) closeCartDrawer()"
+    >
+      <aside class="bg-white w-full max-w-md h-full flex flex-col justify-between shadow-2xl">
+        <div class="p-5 border-b border-neutral-200 flex items-center justify-between">
+          <h2 class="text-base font-black flex items-center gap-2">
+            <span>장바구니</span>
+            <span id="drawerCartBadge" class="px-2 py-0.5 text-xs bg-black text-white rounded-full">0</span>
+          </h2>
+          <button
+            type="button"
+            onclick="closeCartDrawer()"
+            class="w-8 h-8 rounded-full hover:bg-neutral-100 flex items-center justify-center"
+            aria-label="장바구니 닫기"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
+
+        <div class="p-5 border-t border-neutral-200 bg-neutral-50 space-y-4">
+          <div class="space-y-1.5 text-xs sm:text-sm">
+            <div class="flex justify-between text-neutral-600">
+              <span>상품 금액</span>
+              <span id="cartSubtotal">0원</span>
+            </div>
+            <div class="flex justify-between text-neutral-600">
+              <span>배송비</span>
+              <span id="cartShipping">무료</span>
+            </div>
+            <div class="flex justify-between text-base font-black text-neutral-950 pt-2 border-t border-neutral-200">
+              <span>총 결제 예정 금액</span>
+              <span id="cartTotal">0원</span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="checkoutCart()"
+            class="w-full py-3.5 rounded-xl bg-black hover:bg-neutral-800 text-white text-sm font-black transition"
+          >
+            주문하기
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 토스트 알림 -->
+    <div
+      id="toastBox"
+      class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 bg-neutral-900 text-white text-xs sm:text-sm font-bold rounded-full shadow-xl"
+    ></div>
+
+    <script>
+      // ==================== 상품 데이터 (24개 · 실제 룩북 이미지 + 사진 매칭 상품명) ====================
+      const RAW_PRODUCTS = [
+        {
+          id: 1,
+          rank: 1,
+          brand: 'YANGBUJANG',
+          name: '벨티드 캐시미어 블렌드 롱 코트',
+          category: '아우터',
+          originalPrice: 248000,
+          discountRate: 30,
+          rating: 4.9,
+          reviewCount: 1940,
+          colors: ['브라운', '블랙', '차콜'],
+          image: 'https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=800&q=80',
+        },
+        {
+          id: 2,
+          rank: 2,
+          brand: 'YANGBUJANG',
+          name: '스웨이드 칼라 숏 자켓',
+          category: '아우터',
+          originalPrice: 265000,
+          discountRate: 25,
+          rating: 4.8,
+          reviewCount: 1280,
+          colors: ['브라운', '블랙'],
+          image: 'https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&w=800&q=80',
+        },
+        {
+          id: 3,
+          rank: 3,
+          brand: 'YANGBUJANG',
+          name: '워시드 루즈핏 풀오버 후디',
+          category: '상의',
+          originalPrice: 84000,
+          discountRate: 35,
+          rating: 4.9,
+          reviewCount: 3320,
+          colors: ['차콜', '블랙', '오트밀'],
+          image: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=800&q=80',
+        },
+        {
+          id: 4,
+          rank: 4,
+          brand: 'YANGBUJANG',
+          name: '플리츠 테이퍼드 울 슬랙스',
+          category: '하의',
+          originalPrice: 94000,
+          discountRate: 28,
+          rating: 4.8,
+          reviewCount: 1510,
+          colors: ['차콜', '블랙'],
+          image: 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=800&q=80',
+        },
+        {
+          id: 5,
+          rank: 5,
+          brand: 'YANGBUJANG',
+          name: '클래식 스티치 레더 로퍼 슈즈',
+          category: '신발',
+          originalPrice: 149000,
+          discountRate: 32,
+          rating: 4.9,
+          reviewCount: 874,
+          colors: ['다크브라운', '블랙'],
+          image: 'https://images.unsplash.com/photo-1614252369475-531eba835eb1?auto=format&fit=crop&w=800&q=80',
+        },
+        {
+          id: 6,
+          rank: 6,
+          brand: 'YANGBUJANG',
+          name: '소프트 램스울 케이블 니트',
+          category: '상의',
+          originalPrice: 98000,
+          discountRate: 30,
+          rating: 4.9,
+          reviewCount: 1742,
+          colors: ['아이보리', '브라운'],
+          image: 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=800&q=80',
+        },
+        {
+          id: 7,
+          rank: 7,
+          brand: 'YANGBUJANG',
+          name: '어반 코듀라 트레블 백팩',
+          category: '가방/잡화',
+          originalPrice: 115000,
+          discountRate: 22,
+          rating: 4.8,
+          reviewCount: 690,
+          colors: ['블랙', '차콜'],
+          image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=80',
+        },
+        {
+          id: 8,
+          rank: 8,
+          brand: 'YANGBUJANG',
+          name: '빈티지 워싱 와이드 데님 바지',
+          category: '하의',
+          originalPrice: 122000,
+          discountRate: 40,
+          rating: 4.8,
+          reviewCount: 2150,
+          colors: ['중청', '블랙'],
+          image: 'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=800&q=80',
+        },
+        {
+          id: 9,
+          rank: 9,
+          brand: 'YANGBUJANG',
+          name: '스탠드칼라 레더 보머 자켓',
+          category: '아우터',
+          originalPrice: 185000,
+          discountRate: 45,
+          rating: 4.7,
+          reviewCount: 590,
+          colors: ['블랙', '다크브라운'],
+          image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=800&q=80',
+        },
+        {
+          id: 10,
+          rank: 10,
+          brand: 'YANGBUJANG',
+          name: '코트 캔버스 로우 스니커즈',
+          category: '신발',
+          originalPrice: 119000,
+          discountRate: 20,
+          rating: 4.9,
+          reviewCount: 2840,
+          colors: ['화이트', '블랙'],
+          image: 'https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?auto=format&fit=crop&w=800&q=80',
+        },
+        {
+          id: 11,
+          rank: 11,
+          brand: 'YANGBUJANG',
+          name: '하이밀도 코튼 베이직 티셔츠',
+          category: '상의',
+          originalPrice: 54000,
+          discountRate: 25,
+          rating: 4.8,
+          reviewCount: 1620,
+          colors: ['화이트', '블랙', '차콜'],
+          image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80',
+        },
+        {
+          id: 12,
+          rank: 12,
+          brand: 'YANGBUJANG',
+          name: '페블 레더 크로스백',
+          category: '가방/잡화',
+          originalPrice: 138000,
+          discountRate: 30,
+          rating: 4.8,
+          reviewCount: 485,
+          colors: ['탄브라운', '블랙'],
+          image: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=800&q=80',
+        },
+        {
+          id: 13,
+          rank: 13,
+          brand: 'YANGBUJANG',
+          name: '딥파일 쉐르파 플리스 집업',
+          category: '아우터',
+          originalPrice: 105000,
+          discountRate: 50,
+          rating: 4.8,
+          reviewCount: 1045,
+          colors: ['다크브라운', '크림'],
+          image: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80',
+        },
+        {
+          id: 14,
+          rank: 14,
+          brand: 'YANGBUJANG',
+          name: '유틸리티 포켓 카고 바지',
+          category: '하의',
+          originalPrice: 82000,
+          discountRate: 24,
+          rating: 4.7,
+          reviewCount: 790,
+          colors: ['그레이', '블랙'],
+          image: 'https://images.unsplash.com/photo-1517438476312-10d79c077509?auto=format&fit=crop&w=800&q=80',
+        },
+        {
+          id: 15,
+          rank: 15,
+          brand: 'YANGBUJANG',
+          name: '스웨이드 엘라스틱 첼시 부츠',
+          category: '신발',
+          originalPrice: 189000,
+          discountRate: 35,
+          rating: 4.8,
+          reviewCount: 412,
+          colors: ['다크브라운', '베이지'],
+          image: 'https://images.unsplash.com/photo-1608256246200-53e635b5b65f?auto=format&fit=crop&w=800&q=80',
+        },
+        {
+          id: 16,
+          rank: 16,
+          brand: 'YANGBUJANG',
+          name: '캐시미어 블렌드 롱 머플러',
+          category: '가방/잡화',
+          originalPrice: 52000,
+          discountRate: 55,
+          rating: 4.9,
+          reviewCount: 1980,
+          colors: ['베이지', '차콜'],
+          image: 'https://images.unsplash.com/photo-1520903920243-00d872a2d1c9?auto=format&fit=crop&w=800&q=80',
+        },
+        {
+          id: 17,
+          rank: 17,
+          brand: 'YANGBUJANG',
+          name: '스트럭처드 울 테일러 블레이저',
+          category: '아우터',
+          originalPrice: 224000,
+          discountRate: 32,
+          rating: 4.9,
+          reviewCount: 840,
+          colors: ['그레이', '블랙'],
+          image: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=800&q=80',
+        },
+        {
+          id: 18,
+          rank: 18,
+          brand: 'YANGBUJANG',
+          name: '집업 칼라 메리노 니트 톱',
+          category: '상의',
+          originalPrice: 112000,
+          discountRate: 26,
+          rating: 4.8,
+          reviewCount: 630,
+          colors: ['크림', '차콜'],
+          image: 'https://images.unsplash.com/photo-1618354691373-d851c5c3a990?auto=format&fit=crop&w=800&q=80',
+        },
+        {
+          id: 19,
+          rank: 19,
+          brand: 'YANGBUJANG',
+          name: '블랙 워시드 스트레이트 팬츠',
+          category: '하의',
+          originalPrice: 89000,
+          discountRate: 34,
+          rating: 4.7,
+          reviewCount: 515,
+          colors: ['블랙', '차콜'],
+          image: 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=800&q=80',
+        },
+        {
+          id: 20,
+          rank: 20,
+          brand: 'YANGBUJANG',
+          name: '에어쿠션 메쉬 러닝 스니커즈',
+          category: '신발',
+          originalPrice: 148000,
+          discountRate: 22,
+          rating: 4.8,
+          reviewCount: 1160,
+          colors: ['화이트', '차콜'],
+          image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80',
+        },
+        {
+          id: 21,
+          rank: 21,
+          brand: 'YANGBUJANG',
+          name: '빅 쇼퍼 레더 토트백',
+          category: '가방/잡화',
+          originalPrice: 74000,
+          discountRate: 38,
+          rating: 4.8,
+          reviewCount: 870,
+          colors: ['탄브라운', '블랙'],
+          image: 'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=800&q=80',
+        },
+        {
+          id: 22,
+          rank: 22,
+          brand: 'YANGBUJANG',
+          name: '지퍼 디테일 레더 모터 자켓',
+          category: '아우터',
+          originalPrice: 158000,
+          discountRate: 36,
+          rating: 4.8,
+          reviewCount: 720,
+          colors: ['블랙', '브라운'],
+          image: 'https://images.unsplash.com/photo-1520975954732-35dd22299614?auto=format&fit=crop&w=800&q=80',
+        },
+        {
+          id: 23,
+          rank: 23,
+          brand: 'YANGBUJANG',
+          name: '피케 폴로 롱슬리브 셔츠',
+          category: '상의',
+          originalPrice: 69000,
+          discountRate: 30,
+          rating: 4.8,
+          reviewCount: 1290,
+          colors: ['블랙', '오트밀'],
+          image: 'https://images.unsplash.com/photo-1586790170083-2f9ceadc732d?auto=format&fit=crop&w=800&q=80',
+        },
+        {
+          id: 24,
+          rank: 24,
+          brand: 'YANGBUJANG',
+          name: '언스트럭처드 트윌 베이스볼 캡',
+          category: '가방/잡화',
+          originalPrice: 42000,
+          discountRate: 25,
+          rating: 4.7,
+          reviewCount: 960,
+          colors: ['브라운', '블랙'],
+          image: 'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=800&q=80',
+        },
+      ];
+
+      const PRODUCTS = RAW_PRODUCTS.map((p) => ({
+        ...p,
+        salePrice: Math.round(((p.originalPrice * (100 - p.discountRate)) / 100) / 100) * 100,
+      }));
+
+      // ==================== 상수 & 컬러 매핑 ====================
+      const CATEGORIES = ['전체', '아우터', '상의', '하의', '신발', '가방/잡화'];
+      const SIZES = ['S', 'M', 'L', 'XL'];
+
+      const COLOR_HEX_MAP = {
+        블랙: '#18181b',
+        차콜: '#3f3f46',
+        딥그레이: '#4b5563',
+        그레이: '#9ca3af',
+        화이트: '#ffffff',
+        아이보리: '#fafaf9',
+        크림: '#fef3c7',
+        오트밀: '#e7e0d5',
+        베이지: '#d6c7b2',
+        브라운: '#7c4a2d',
+        다크브라운: '#4a2c18',
+        탄브라운: '#a86b3e',
+        중청: '#5b7fa6',
+      };
+
+      const LIGHT_COLORS = new Set(['화이트', '아이보리', '크림', '오트밀', '베이지', '그레이', '중청']);
+
+      const SEARCH_SYNONYMS = {
+        아우터: ['코트', '자켓', '재킷', '블레이저', '플리스', '보머'],
+        상의: ['후디', '후드', '니트', '티셔츠', '셔츠', '폴로'],
+        하의: ['슬랙스', '데님', '청바지', '바지', '카고', '팬츠'],
+        신발: ['로퍼', '스니커즈', '부츠', '슈즈', '러닝'],
+        '가방/잡화': ['백팩', '크로스백', '토트백', '머플러', '캡', '모자', '가방'],
+      };
+
+      const POPULAR_KEYWORDS = ['코트', '후디', '슬랙스', '로퍼', '백팩', '블레이저', '크로스백'];
+
+      // ==================== 애플리케이션 상태 ====================
+      const state = {
+        category: '전체',
+        searchQuery: '',
+        sortBy: 'popular',
+        onlyWishlist: false,
+        wishlist: [],
+        cart: [],
+        modalProductId: null,
+        modalSelectedColor: '블랙',
+        modalSelectedSize: 'M',
+        modalQty: 1,
+      };
+
+      function isLightColor(colorName) {
+        return LIGHT_COLORS.has(colorName);
+      }
+
+      function formatPrice(price) {
+        return `${Number(price || 0).toLocaleString('ko-KR')}원`;
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById('toastBox');
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.remove('hidden');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 2200);
+      }
+
+      // ==================== 필터 & 정렬 ====================
+      function getFilteredProducts() {
+        const q = state.searchQuery.trim().toLowerCase();
+        const filtered = PRODUCTS.filter((p) => {
+          if (state.onlyWishlist && !state.wishlist.includes(p.id)) return false;
+          if (state.category !== '전체' && p.category !== state.category) return false;
+          if (!q) return true;
+
+          const directMatch =
+            p.name.toLowerCase().includes(q) ||
+            p.brand.toLowerCase().includes(q) ||
+            p.category.toLowerCase().includes(q) ||
+            (p.colors || []).some((c) => c.toLowerCase().includes(q));
+
+          if (directMatch) return true;
+
+          const synList = SEARCH_SYNONYMS[p.category] || [];
+          return synList.some((kw) => kw.toLowerCase().includes(q) || q.includes(kw.toLowerCase()));
+        });
+
+        const sorted = [...filtered];
+        if (state.sortBy === 'priceAsc') {
+          sorted.sort((a, b) => a.salePrice - b.salePrice);
+        } else if (state.sortBy === 'priceDesc') {
+          sorted.sort((a, b) => b.salePrice - a.salePrice);
+        } else if (state.sortBy === 'discountDesc') {
+          sorted.sort((a, b) => b.discountRate - a.discountRate);
+        } else {
+          sorted.sort((a, b) => a.rank - b.rank);
+        }
+        return sorted;
+      }
+
+      function renderCategoryTabs() {
+        const container = document.getElementById('categoryTabs');
+        if (!container) return;
+        container.innerHTML = CATEGORIES.map((cat) => {
+          const active = !state.onlyWishlist && state.category === cat;
+          return `
+            <button
+              type="button"
+              onclick="selectCategory('${cat}')"
+              class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition ${
+                active
+                  ? 'bg-black text-white'
+                  : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
+              }"
+            >
+              ${cat}
+            </button>
+          `;
+        }).join('');
+      }
+
+      function selectCategory(cat) {
+        state.onlyWishlist = false;
+        state.category = cat;
+        renderProducts();
+      }
+
+      function selectCategoryAndScroll(cat) {
+        selectCategory(cat);
+        const el = document.getElementById('catalogSection');
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }
+
+      function handleSortChange(value) {
+        state.sortBy = value;
+        renderProducts();
+      }
+
+      function toggleWishlistFilter() {
+        state.onlyWishlist = !state.onlyWishlist;
+        renderProducts();
+      }
+
+      function resetAllFilters() {
+        state.category = '전체';
+        state.searchQuery = '';
+        state.sortBy = 'popular';
+        state.onlyWishlist = false;
+        const input = document.getElementById('searchInput');
+        if (input) input.value = '';
+        const sortSelect = document.getElementById('sortSelect');
+        if (sortSelect) sortSelect.value = 'popular';
+        closeSearchDropdown();
+        renderProducts();
+      }
+
+      // ==================== 검색 & 연관 검색어 ====================
+      function handleSearchInput(val) {
+        state.searchQuery = val;
+        const clearBtn = document.getElementById('clearSearchBtn');
+        if (clearBtn) clearBtn.classList.toggle('hidden', !val.trim());
+        renderSearchDropdown(val);
+        renderProducts();
+      }
+
+      function handleSearchFocus() {
+        const input = document.getElementById('searchInput');
+        renderSearchDropdown(input ? input.value : '');
+      }
+
+      function renderSearchDropdown(query) {
+        const dropdown = document.getElementById('searchDropdown');
+        if (!dropdown) return;
+        const q = (query || '').trim().toLowerCase();
+
+        if (!q) {
+          dropdown.innerHTML = `
+            <div class="p-3.5">
+              <div class="text-[11px] font-bold text-neutral-400 uppercase mb-2">추천 검색어</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${POPULAR_KEYWORDS.map(
+                  (kw) => `
+                  <button
+                    type="button"
+                    onclick="applySearchKeyword('${kw}')"
+                    class="px-3 py-1 bg-neutral-100 hover:bg-black hover:text-white rounded-full text-xs font-semibold transition"
+                  >
+                    ${kw}
+                  </button>
+                `
+                ).join('')}
+              </div>
+            </div>
+          `;
+          dropdown.classList.remove('hidden');
+          return;
+        }
+
+        const matched = PRODUCTS.filter(
+          (p) =>
+            p.name.toLowerCase().includes(q) ||
+            p.category.toLowerCase().includes(q) ||
+            (p.colors || []).some((c) => c.toLowerCase().includes(q))
+        ).slice(0, 5);
+
+        if (!matched.length) {
+          dropdown.innerHTML = `
+            <div class="p-4 text-xs text-neutral-500">"${query}"에 대한 연관 상품이 없습니다.</div>
+          `;
+          dropdown.classList.remove('hidden');
+          return;
+        }
+
+        dropdown.innerHTML = `
+          <div class="divide-y divide-neutral-100">
+            ${matched
+              .map(
+                (p) => `
+              <button
+                type="button"
+                onclick="closeSearchDropdown(); openProductModal(${p.id})"
+                class="w-full px-4 py-2.5 flex items-center gap-3 hover:bg-neutral-50 text-left transition"
+              >
+                <img
+                  src="${p.image}"
+                  alt="${p.name}"
+                  onerror="this.src='https://placehold.co/80x100/f3f4f6/111111?text=YB'"
+                  class="w-10 h-12 object-cover rounded bg-neutral-100 shrink-0"
+                />
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs font-bold text-neutral-900 truncate">${p.name}</p>
+                  <p class="text-[11px] text-neutral-500">${p.category} · ${formatPrice(p.salePrice)}</p>
+                </div>
+              </button>
+            `
+              )
+              .join('')}
+          </div>
+        `;
+        dropdown.classList.remove('hidden');
+      }
+
+      function applySearchKeyword(kw) {
+        const input = document.getElementById('searchInput');
+        if (input) input.value = kw;
+        state.searchQuery = kw;
+        const clearBtn = document.getElementById('clearSearchBtn');
+        if (clearBtn) clearBtn.classList.remove('hidden');
+        closeSearchDropdown();
+        renderProducts();
+      }
+
+      function clearSearch() {
+        const input = document.getElementById('searchInput');
+        if (input) input.value = '';
+        state.searchQuery = '';
+        const clearBtn = document.getElementById('clearSearchBtn');
+        if (clearBtn) clearBtn.classList.add('hidden');
+        renderProducts();
+      }
+
+      function closeSearchDropdown() {
+        const dropdown = document.getElementById('searchDropdown');
+        if (dropdown) dropdown.classList.add('hidden');
+      }
+
+      document.addEventListener('click', (e) => {
+        const searchInput = document.getElementById('searchInput');
+        const searchDropdown = document.getElementById('searchDropdown');
+        if (
+          searchDropdown &&
+          !searchDropdown.contains(e.target) &&
+          searchInput &&
+          !searchInput.contains(e.target)
+        ) {
+          closeSearchDropdown();
+        }
+      });
+
+      // ==================== 상품 카드 & 그리드 렌더링 ====================
+      function createProductCardHTML(p) {
+        const isWished = state.wishlist.includes(p.id);
+
+        return `
+          <article class="product-card group flex flex-col cursor-pointer bg-white" onclick="openProductModal(${p.id})">
+            <div class="relative aspect-[3/4] bg-neutral-100 overflow-hidden rounded-lg mb-3">
+              <img
+                src="${p.image}"
+                alt="${p.name}"
+                onerror="this.src='https://placehold.co/600x800/f3f4f6/111111?text=YANGBUJANG'"
+                class="product-img w-full h-full object-cover transition-transform duration-300"
+              />
+              <span class="absolute top-2.5 left-2.5 min-w-[26px] h-6 px-1.5 bg-black/90 text-white text-xs font-bold flex items-center justify-center rounded-sm">
+                ${p.rank}
+              </span>
+              <button
+                type="button"
+                onclick="event.stopPropagation(); toggleWishlist(${p.id})"
+                class="absolute bottom-2.5 right-2.5 w-9 h-9 bg-white/95 hover:bg-white rounded-full shadow flex items-center justify-center transition active:scale-90"
+                aria-label="찜하기"
+              >
+                <i class="${isWished ? 'fa-solid fa-heart text-brand-red' : 'fa-regular fa-heart text-neutral-700'} text-sm"></i>
+              </button>
+            </div>
+
+            <div class="space-y-1 flex-1 flex flex-col justify-between">
+              <div class="space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-extrabold tracking-wide text-neutral-500">${p.brand}</span>
+                  <div class="flex items-center gap-1">
+                    ${(p.colors || [])
+                      .map((c) => {
+                        const hex = COLOR_HEX_MAP[c] || '#18181b';
+                        const border = isLightColor(c) ? 'border: 1px solid #d4d4d8;' : '';
+                        return `<span title="${c}" class="w-2.5 h-2.5 rounded-full inline-block" style="background:${hex}; ${border}"></span>`;
+                      })
+                      .join('')}
+                  </div>
+                </div>
+                <h3 class="text-xs sm:text-sm font-semibold text-neutral-900 line-clamp-2 leading-snug group-hover:underline">
+                  ${p.name}
+                </h3>
+              </div>
+
+              <div class="pt-1 space-y-1">
+                <div class="flex items-baseline gap-1.5">
+                  <span class="text-xs sm:text-sm font-black text-brand-red">${p.discountRate}%</span>
+                  <span class="text-xs sm:text-sm font-extrabold text-neutral-950">${formatPrice(p.salePrice)}</span>
+                </div>
+                <div class="text-[11px] text-neutral-500 flex items-center gap-1">
+                  <i class="fa-solid fa-star text-amber-400 text-[10px]"></i>
+                  <span class="font-semibold text-neutral-700">${p.rating}</span>
+                  <span>(${Number(p.reviewCount).toLocaleString('ko-KR')})</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderProducts() {
+        renderCategoryTabs();
+        updateHeaderButtons();
+
+        const grid = document.getElementById('productGrid');
+        const emptyState = document.getElementById('emptyState');
+        const resultCount = document.getElementById('resultCount');
+        const filterBar = document.getElementById('activeFilterBar');
+        const filterText = document.getElementById('activeFilterText');
+
+        const list = getFilteredProducts();
+
+        if (resultCount) {
+          resultCount.textContent = `총 ${list.length}개 상품`;
+        }
+
+        const filterParts = [];
+        if (state.onlyWishlist) filterParts.push('찜한 상품');
+        if (!state.onlyWishlist && state.category !== '전체') filterParts.push(`카테고리: ${state.category}`);
+        if (state.searchQuery.trim()) filterParts.push(`검색: "${state.searchQuery.trim()}"`);
+
+        if (filterBar && filterText) {
+          if (filterParts.length > 0) {
+            filterText.textContent = filterParts.join(' · ');
+            filterBar.classList.remove('hidden');
+            filterBar.classList.add('flex');
+          } else {
+            filterBar.classList.add('hidden');
+            filterBar.classList.remove('flex');
+          }
+        }
+
+        if (!grid || !emptyState) return;
+
+        if (list.length === 0) {
+          grid.innerHTML = '';
+          emptyState.classList.remove('hidden');
+        } else {
+          emptyState.classList.add('hidden');
+          grid.innerHTML = list.map((p) => createProductCardHTML(p)).join('');
+        }
+      }
+
+      // ==================== 찜 & 헤더 카운트 ====================
+      function toggleWishlist(productId) {
+        const idx = state.wishlist.indexOf(productId);
+        if (idx > -1) {
+          state.wishlist.splice(idx, 1);
+          showToast('찜 목록에서 삭제했습니다.');
+        } else {
+          state.wishlist.push(productId);
+          showToast('찜 목록에 추가했습니다.');
+        }
+        updateWishlistCount();
+        renderProducts();
+        if (state.modalProductId === productId) {
+          updateModalWishlistUI(productId);
+        }
+      }
+
+      function updateWishlistCount() {
+        const el = document.getElementById('wishlistCount');
+        if (el) el.textContent = String(state.wishlist.length);
+      }
+
+      function updateHeaderButtons() {
+        const wishBtn = document.getElementById('wishlistHeaderBtn');
+        if (!wishBtn) return;
+        if (state.onlyWishlist) {
+          wishBtn.classList.add('bg-black', 'text-white', 'border-black');
+          wishBtn.classList.remove('border-neutral-200');
+        } else {
+          wishBtn.classList.remove('bg-black', 'text-white', 'border-black');
+          wishBtn.classList.add('border-neutral-200');
+        }
+      }
+
+      // ==================== 상품 상세 모달 ====================
+      function openProductModal(productId) {
+        const product = PRODUCTS.find((p) => p.id === productId);
+        if (!product) return;
+
+        state.modalProductId = product.id;
+        state.modalSelectedSize = 'M';
+        state.modalSelectedColor = (product.colors && product.colors[0]) || '블랙';
+        state.modalQty = 1;
+
+        const img = document.getElementById('modalImage');
+        if (img) {
+          img.src = product.image;
+          img.alt = product.name;
+        }
+
+        const rankBadge = document.getElementById('modalRankBadge');
+        if (rankBadge) rankBadge.textContent = `${product.rank}위`;
+
+        const brandEl = document.getElementById('modalBrand');
+        if (brandEl) brandEl.textContent = product.brand;
+
+        const catEl = document.getElementById('modalCategory');
+        if (catEl) catEl.textContent = product.category;
+
+        const nameEl = document.getElementById('modalName');
+        if (nameEl) nameEl.textContent = product.name;
+
+        const ratingEl = document.getElementById('modalRating');
+        if (ratingEl) ratingEl.textContent = String(product.rating);
+
+        const reviewEl = document.getElementById('modalReviewCount');
+        if (reviewEl) reviewEl.textContent = Number(product.reviewCount).toLocaleString('ko-KR');
+
+        const discEl = document.getElementById('modalDiscount');
+        if (discEl) discEl.textContent = `${product.discountRate}%`;
+
+        const saleEl = document.getElementById('modalSalePrice');
+        if (saleEl) saleEl.textContent = formatPrice(product.salePrice);
+
+        const origEl = document.getElementById('modalOriginalPrice');
+        if (origEl) origEl.textContent = formatPrice(product.originalPrice);
+
+        renderModalColors(product.colors);
+        renderModalSizes();
+        updateModalOptionLabels();
+        updateModalQtyUI();
+        updateModalWishlistUI(product.id);
+        updateModalColorBadge();
+
+        const modal = document.getElementById('productModal');
+        if (modal) modal.classList.remove('hidden');
+      }
+
+      function closeProductModal() {
+        const modal = document.getElementById('productModal');
+        if (modal) modal.classList.add('hidden');
+        state.modalProductId = null;
+      }
+
+      function handleModalBackdropClick(event) {
+        if (event.target && event.target.id === 'productModal') {
+          closeProductModal();
+        }
+      }
+
+      function selectModalColor(color) {
+        state.modalSelectedColor = color;
+        const product = PRODUCTS.find((p) => p.id === state.modalProductId);
+        renderModalColors((product && product.colors) || [color]);
+        updateModalOptionLabels();
+        updateModalColorBadge();
+      }
+
+      function renderModalColors(colors) {
+        const container = document.getElementById('modalColorOptions');
+        if (!container) return;
+        const list = Array.isArray(colors) && colors.length ? colors : ['블랙'];
+        if (!list.includes(state.modalSelectedColor)) {
+          state.modalSelectedColor = list[0];
+        }
+        container.innerHTML = list
+          .map((color) => {
+            const active = state.modalSelectedColor === color;
+            const hex = COLOR_HEX_MAP[color] || '#18181b';
+            const borderStyle = isLightColor(color) ? 'border: 1px solid #d4d4d8;' : '';
+            return `
+              <button
+                type="button"
+                onclick="selectModalColor('${color}')"
+                class="px-3.5 py-2 rounded-md text-xs font-bold border transition flex items-center gap-2 ${
+                  active
+                    ? 'bg-black text-white border-black'
+                    : 'bg-white text-neutral-700 border-neutral-300 hover:border-black'
+                }"
+              >
+                <span class="w-3 h-3 rounded-full inline-block shrink-0" style="background:${hex}; ${borderStyle}"></span>
+                <span>${color}</span>
+              </button>
+            `;
+          })
+          .join('');
+      }
+
+      function renderModalSizes() {
+        const container = document.getElementById('modalSizeOptions');
+        if (!container) return;
+        container.innerHTML = SIZES.map((sz) => {
+          const active = state.modalSelectedSize === sz;
+          return `
+            <button
+              type="button"
+              onclick="selectModalSize('${sz}')"
+              class="py-2.5 rounded-lg text-xs font-extrabold border transition ${
+                active
+                  ? 'bg-black text-white border-black'
+                  : 'bg-white text-neutral-700 border-neutral-300 hover:border-black'
+              }"
+            >
+              ${sz}
+            </button>
+          `;
+        }).join('');
+      }
+
+      function selectModalSize(size) {
+        state.modalSelectedSize = size;
+        renderModalSizes();
+        updateModalOptionLabels();
+      }
+
+      function updateModalOptionLabels() {
+        const colorLabel = document.getElementById('modalSelectedColorLabel');
+        if (colorLabel) colorLabel.textContent = state.modalSelectedColor;
+        const sizeLabel = document.getElementById('modalSelectedSizeLabel');
+        if (sizeLabel) sizeLabel.textContent = state.modalSelectedSize;
+      }
+
+      function changeModalQty(delta) {
+        state.modalQty = Math.max(1, Math.min(20, state.modalQty + delta));
+        updateModalQtyUI();
+      }
+
+      function updateModalQtyUI() {
+        const qtyEl = document.getElementById('modalQty');
+        if (qtyEl) qtyEl.textContent = String(state.modalQty);
+
+        const product = PRODUCTS.find((p) => p.id === state.modalProductId);
+        const labelEl = document.getElementById('modalAddCartLabel');
+        if (labelEl && product) {
+          labelEl.textContent = `${formatPrice(product.salePrice * state.modalQty)} 장바구니 담기`;
+        }
+      }
+
+      function toggleModalWishlist() {
+        if (state.modalProductId != null) {
+          toggleWishlist(state.modalProductId);
+        }
+      }
+
+      function updateModalWishlistUI(productId) {
+        const isWished = state.wishlist.includes(productId);
+        const icon = document.getElementById('modalWishIcon');
+        const btn = document.getElementById('modalWishBtn');
+        if (icon) {
+          icon.className = isWished
+            ? 'fa-solid fa-heart text-lg text-brand-red'
+            : 'fa-regular fa-heart text-lg text-neutral-700';
+        }
+        if (btn) {
+          btn.classList.toggle('border-brand-red', isWished);
+        }
+      }
+
+      function updateModalColorBadge() {
+        const badge = document.getElementById('modalColorBadge');
+        if (!badge) return;
+        const color = state.modalSelectedColor || '블랙';
+        const hex = COLOR_HEX_MAP[color] || '#18181b';
+        const borderStyle = isLightColor(color) ? 'border: 1px solid rgba(255,255,255,0.45);' : '';
+        badge.innerHTML = `
+          <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${hex}; ${borderStyle}"></span>
+          <span>${color}</span>
+        `;
+      }
+
+      // ==================== 장바구니 ====================
+      function addModalProductToCart() {
+        const product = PRODUCTS.find((p) => p.id === state.modalProductId);
+        if (!product) return;
+
+        const key = `${product.id}__${state.modalSelectedColor}__${state.modalSelectedSize}`;
+        const existing = state.cart.find((item) => item.key === key);
+
+        if (existing) {
+          existing.qty += state.modalQty;
+        } else {
+          state.cart.push({
+            key,
+            productId: product.id,
+            name: product.name,
+            brand: product.brand,
+            image: product.image,
+            salePrice: product.salePrice,
+            color: state.modalSelectedColor,
+            size: state.modalSelectedSize,
+            qty: state.modalQty,
+          });
+        }
+
+        updateCartCount();
+        renderCartItems();
+        closeProductModal();
+        showToast('장바구니에 상품을 담았습니다.');
+      }
+
+      function updateCartCount() {
+        const totalQty = state.cart.reduce((sum, item) => sum + item.qty, 0);
+        const countEl = document.getElementById('cartCount');
+        if (countEl) countEl.textContent = String(totalQty);
+        const badgeEl = document.getElementById('drawerCartBadge');
+        if (badgeEl) badgeEl.textContent = String(totalQty);
+      }
+
+      function openCartDrawer() {
+        renderCartItems();
+        const backdrop = document.getElementById('cartDrawerBackdrop');
+        if (backdrop) backdrop.classList.remove('hidden');
+      }
+
+      function closeCartDrawer() {
+        const backdrop = document.getElementById('cartDrawerBackdrop');
+        if (backdrop) backdrop.classList.add('hidden');
+      }
+
+      function changeCartItemQty(key, delta) {
+        const item = state.cart.find((i) => i.key === key);
+        if (!item) return;
+        item.qty += delta;
+        if (item.qty <= 0) {
+          state.cart = state.cart.filter((i) => i.key !== key);
+        }
+        updateCartCount();
+        renderCartItems();
+      }
+
+      function removeCartItem(key) {
+        state.cart = state.cart.filter((i) => i.key !== key);
+        updateCartCount();
+        renderCartItems();
+      }
+
+      function renderCartItems() {
+        const container = document.getElementById('cartItemsContainer');
+        const subtotalEl = document.getElementById('cartSubtotal');
+        const shippingEl = document.getElementById('cartShipping');
+        const totalEl = document.getElementById('cartTotal');
+
+        if (!container) return;
+
+        if (!state.cart.length) {
+          container.innerHTML = `
+            <div class="py-20 text-center space-y-2 text-neutral-400">
+              <i class="fa-solid fa-bag-shopping text-3xl"></i>
+              <p class="text-sm font-semibold text-neutral-600">장바구니가 비어 있습니다.</p>
+            </div>
+          `;
+          if (subtotalEl) subtotalEl.textContent = '0원';
+          if (shippingEl) shippingEl.textContent = '무료';
+          if (totalEl) totalEl.textContent = '0원';
+          return;
+        }
+
+        container.innerHTML = state.cart
+          .map(
+            (item) => `
+          <div class="flex gap-3.5 pb-4 border-b border-neutral-100">
+            <img
+              src="${item.image}"
+              alt="${item.name}"
+              onerror="this.src='https://placehold.co/120x160/f3f4f6/111111?text=YB'"
+              class="w-16 h-20 object-cover rounded-lg bg-neutral-100 shrink-0"
+            />
+            <div class="flex-1 min-w-0">
+              <div class="flex items-start justify-between gap-2">
+                <h4 class="text-xs sm:text-sm font-bold text-neutral-900 truncate">${item.name}</h4>
+                <button
+                  type="button"
+                  onclick="removeCartItem('${item.key}')"
+                  class="text-neutral-400 hover:text-black text-xs"
+                  aria-label="삭제"
+                >
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+              <p class="text-xs text-neutral-500 mt-0.5">${item.color} / ${item.size}</p>
+              <div class="flex items-center justify-between mt-3">
+                <div class="inline-flex items-center border border-neutral-200 rounded">
+                  <button type="button" onclick="changeCartItemQty('${item.key}', -1)" class="w-6 h-6 text-xs font-bold">-</button>
+                  <span class="px-2 text-xs font-extrabold">${item.qty}</span>
+                  <button type="button" onclick="changeCartItemQty('${item.key}', 1)" class="w-6 h-6 text-xs font-bold">+</button>
+                </div>
+                <span class="text-xs sm:text-sm font-extrabold">${formatPrice(item.salePrice * item.qty)}</span>
+              </div>
+            </div>
+          </div>
+        `
+          )
+          .join('');
+
+        const subtotal = state.cart.reduce((sum, i) => sum + i.salePrice * i.qty, 0);
+        const shipping = subtotal >= 50000 || subtotal === 0 ? 0 : 3000;
+
+        if (subtotalEl) subtotalEl.textContent = formatPrice(subtotal);
+        if (shippingEl) shippingEl.textContent = shipping === 0 ? '무료' : formatPrice(shipping);
+        if (totalEl) totalEl.textContent = formatPrice(subtotal + shipping);
+      }
+
+      function checkoutCart() {
+        if (!state.cart.length) {
+          showToast('장바구니가 비어 있습니다.');
+          return;
+        }
+        state.cart = [];
+        updateCartCount();
+        renderCartItems();
+        closeCartDrawer();
+        showToast('주문이 완료되었습니다. 감사합니다!');
+      }
+
+      // ==================== 초기화 ====================
+      function renderAllSections() {
+        renderProducts();
+        updateWishlistCount();
+        updateCartCount();
+        renderCartItems();
+      }
+
+      function initApp() {
+        try {
+          renderAllSections();
+        } catch (err) {
+          console.error('초기화 중 오류:', err);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    </script>
+  </body>
+</html>
